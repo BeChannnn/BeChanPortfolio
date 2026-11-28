@@ -4,6 +4,7 @@ tag: DuyTan University 2025
 summary: "A 3D action-adventure (Unity) based on the legend of Lac Long Quan & Moc Tinh."
 cover: cover.webp
 order: 100
+group: school
 links:
   - label: DEMO
     url: https://www.linkedin.com/posts/ti%C3%AAn-tr%E1%BA%A7n-th%E1%BB%8B-th%E1%BB%A7y-3b2aba364_gamedesign-3dstylized-unity-activity-7338580121961840640-6Qlx?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFqTeLYByDwkgTZuwvuRoRB0SoaqTxfkDh8

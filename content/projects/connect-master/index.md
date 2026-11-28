@@ -4,6 +4,7 @@ tag: Bonus projects
 summary: "Authored full GDD, core rules, and system architecture from concept to production."
 cover: cover.webp
 order: 80
+company: Happy Lemon Games
 ---
 - **Core Documentation:** Authored full GDD, core rules, and system architecture from concept to production.
 - **UI/UX & Prototyping:** Designed UI flows in Figma and managed task breakdowns to deliver the initial prototype.

@@ -5,10 +5,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (...a) => path.join(ROOT, ...a), DIST = P('dist');
 const HOME_SHOTS = 3; // số ảnh hiện trên trang chủ cho mỗi game (ảnh đại diện + ảnh trong images/)
 const S = {
-  en: { nav: ['Projects', 'About', 'Experience', 'Skills', 'Contact'], view: 'View projects', cv: 'Download CV', more: 'More projects', details: 'View details', back: '← All projects', shots: 'Screenshots', email: 'Email', phone: 'Phone', linkedin: 'LinkedIn', nf: 'Page not found', home: 'Back to home' },
-  vi: { nav: ['Dự án', 'Giới thiệu', 'Kinh nghiệm', 'Kỹ năng', 'Liên hệ'], view: 'Xem dự án', cv: 'Tải CV', more: 'Dự án khác', details: 'Xem chi tiết', back: '← Tất cả dự án', shots: 'Hình ảnh', email: 'Email', phone: 'Điện thoại', linkedin: 'LinkedIn', nf: 'Không tìm thấy trang', home: 'Về trang chủ' },
+  en: { nav: ['About', 'Projects', 'Experience', 'Skills', 'Contact'], hire: 'Contact me', featured: 'Featured projects', school: 'Graduation project', scroll: 'Scroll down · Scroll down · ', prev: 'Previous', next: 'Next', view: 'View projects', cv: 'Download CV', more: 'More projects', details: 'View details', back: '← All projects', shots: 'Screenshots', email: 'Email', phone: 'Phone', linkedin: 'LinkedIn', nf: 'Page not found', home: 'Back to home' },
+  vi: { nav: ['Giới thiệu', 'Dự án', 'Kinh nghiệm', 'Kỹ năng', 'Liên hệ'], hire: 'Liên hệ', featured: 'Dự án nổi bật', school: 'Đồ án tốt nghiệp', scroll: 'Cuộn xuống · Cuộn xuống · ', prev: 'Trước', next: 'Sau', view: 'Xem dự án', cv: 'Tải CV', more: 'Dự án khác', details: 'Xem chi tiết', back: '← Tất cả dự án', shots: 'Hình ảnh', email: 'Email', phone: 'Điện thoại', linkedin: 'LinkedIn', nf: 'Không tìm thấy trang', home: 'Về trang chủ' },
 };
-const IDS = ['projects', 'about', 'experience', 'skills', 'contact'];
+const IDS = ['about', 'projects', 'experience', 'skills', 'contact'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Tách chữ thành từng ký tự (giữ dấu tiếng Việt) để làm hiệu ứng; trình đọc màn hình vẫn đọc nguyên câu qua aria-label.
 const seg = new Intl.Segmenter('vi', { granularity: 'grapheme' });
@@ -36,7 +36,7 @@ function loadProjects() {
     const images = fs.existsSync(imgDir) ? fs.readdirSync(imgDir).filter(isImg).sort(natural) : [];
     const cover = data.cover && fs.existsSync(path.join(dir, data.cover)) ? data.cover : null;
     if (!cover) console.warn(`⚠ ${d.name}: chưa có ảnh đại diện (cover)`);
-    return [{ slug: d.name, dir, title: data.title || d.name, summary: data.summary || '', role: data.role, tag: data.tag, order: Number(data.order ?? 999), featured: data.featured === true, links: data.links || [], video: data.video, cover, images, body: content }];
+    return [{ slug: d.name, dir, title: data.title || d.name, summary: data.summary || '', role: data.role, tag: data.tag, order: Number(data.order ?? 999), featured: data.featured === true, company: data.company, group: data.group, links: data.links || [], video: data.video, cover, images, body: content }];
   }).sort((a, b) => a.order - b.order || natural(a.title, b.title));
 }
 const shotsOf = p => [...(p.cover ? [p.cover] : []), ...p.images.map(f => 'images/' + f)];
@@ -49,7 +49,7 @@ function video(v) {
   return y ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${y[1]}" title="Video" allowfullscreen loading="lazy"></iframe></div>` : `<video class="video" src="${esc(v)}" controls preload="metadata"></video>`;
 }
 function layout({ t, lang, name, title, desc, body, nav }) {
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#FAFAF7"><link rel="stylesheet" href="/assets/style.css"></head><body><header class="nav"><div class="wrap"><a class="brand" href="/">${esc(name)}</a><nav>${IDS.map((id, i) => `<a href="/#${id}" data-nav="${id}">${t.nav[i]}</a>`).join('')}</nav></div></header>${body}<div class="scene" aria-hidden="true"></div><dialog id="lb"><img alt=""></dialog><script src="/assets/site.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#FFF8EC"><link rel="stylesheet" href="/assets/style.css"></head><body><header class="nav"><div class="wrap"><a class="brand" href="/">${esc(name)}</a><nav>${IDS.slice(0, -1).map((id, i) => `<a href="/#${id}" data-nav="${id}">${t.nav[i]}</a>`).join('')}</nav><a class="btn cta" href="/#contact" data-nav="contact">${t.hire}</a></div></header>${body}<footer class="foot wrap"><p>© ${new Date().getFullYear()} ${esc(name)}</p></footer><dialog id="lb"><img alt=""></dialog><script src="/assets/site.js" defer></script></body></html>`;
 }
 export function build() {
   fs.rmSync(DIST, { recursive: true, force: true }); fs.mkdirSync(P('dist', 'assets', 'fonts'), { recursive: true });
@@ -70,18 +70,37 @@ export function build() {
     fs.writeFileSync(P('dist/projects', p.slug, 'index.html'), layout({ t, lang, name: f.name, title: `${p.title} — ${f.name}`, desc: p.summary, body: html }));
   }
   // Trang chủ
-  const feat = projects.some(p => p.featured) ? projects.filter(p => p.featured) : projects, rest = projects.filter(p => !feat.includes(p));
-  const row = p => `<article class="proj"><a class="strip" href="/projects/${p.slug}/" tabindex="-1" aria-hidden="true">${shotsOf(p).slice(0, HOME_SHOTS).map(x => tag(urlOf(p, x), path.join(p.dir, x), p.title)).join('')}</a><div class="txt">${meta(p)}<h3><a href="/projects/${p.slug}/">${esc(p.title)}</a></h3>${p.role ? `<p class="role">${esc(p.role)}</p>` : ''}<p>${esc(p.summary)}</p>${btns(p, t)}</div></article>`;
-  const card = p => `<article class="pcard"><a class="frame" href="/projects/${p.slug}/" tabindex="-1" aria-hidden="true">${p.cover ? tag(urlOf(p, p.cover), path.join(p.dir, p.cover), p.title) : ''}</a>${meta(p)}<h3><a href="/projects/${p.slug}/">${esc(p.title)}</a></h3>${p.role ? `<p class="role">${esc(p.role)}</p>` : ''}<p class="sum">${esc(p.summary)}</p></article>`;
+  const pad = i => String(i + 1).padStart(2, '0');
+  const school = projects.filter(p => p.group === 'school');
+  const feat = projects.filter(p => p.featured && !school.includes(p));
+  const groups = [];
+  for (const p of projects) {
+    if (feat.includes(p) || school.includes(p)) continue;
+    const k = p.company || t.more; let g = groups.find(x => x.name === k);
+    if (!g) groups.push(g = { name: k, list: [] }); g.list.push(p);
+  }
+  const roleTag = p => p.role ? `<p class="role">${esc(p.role)}</p>` : '';
+  const row = (p, i) => `<article class="proj"><span class="num" aria-hidden="true">${pad(i)}</span><a class="strip" href="/projects/${p.slug}/" tabindex="-1" aria-hidden="true">${shotsOf(p).slice(0, HOME_SHOTS).map(x => tag(urlOf(p, x), path.join(p.dir, x), p.title)).join('')}</a><div class="txt">${meta(p)}<h3><a href="/projects/${p.slug}/">${esc(p.title)}</a></h3>${roleTag(p)}<p>${esc(p.summary)}</p>${btns(p, t)}</div></article>`;
+  const card = (p, i) => `<article class="pcard"><div class="frame">${p.cover ? tag(urlOf(p, p.cover), path.join(p.dir, p.cover), p.title) : ''}<span class="go" aria-hidden="true">↗</span></div><span class="num" aria-hidden="true">${pad(i)}</span>${meta(p)}<h3><a href="/projects/${p.slug}/">${esc(p.title)}</a></h3>${roleTag(p)}<p class="sum">${esc(p.summary)}</p></article>`;
+  const carousel = g => `<div class="group"><div class="group-head"><h3 class="sub">${g.name === t.more ? '' : '<span class="lemon" aria-hidden="true"></span>'}${esc(g.name)}</h3><div class="car-nav"><button class="car-btn" type="button" data-dir="-1" aria-label="${t.prev}">←</button><button class="car-btn" type="button" data-dir="1" aria-label="${t.next}">→</button></div></div><div class="carousel" tabindex="0">${g.list.map(card).join('')}</div><div class="dots" aria-hidden="true"></div></div>`;
   const ex = n => fs.existsSync(P('content', n)) ? matter(fs.readFileSync(P('content', n), 'utf8')).content : '';
   const photo = f.photo && fs.existsSync(P('content', f.photo)) ? (fs.copyFileSync(P('content', f.photo), P('dist/assets/photo' + path.extname(f.photo))), tag('/assets/photo' + path.extname(f.photo), P('content', f.photo), f.name)) : '';
-  const row2 = (k, v, h) => v ? `<li><span>${k}</span><a href="${h}"${/^https?/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${esc(v)}</a></li>` : '';
-  const home = `<main><section class="wrap hero"><div class="hero-txt"><p class="eyebrow typed" aria-label="${esc(f.title)}"><span aria-hidden="true">${split(f.title)}</span></p><h1 class="split" aria-label="${esc(f.name)}"><span aria-hidden="true">${split(f.name)}</span></h1><p class="lead">${esc(f.intro)}</p><div class="btns"><a class="btn" href="#projects">${t.view}</a>${cv ? `<a class="btn ghost" href="${cv}" target="_blank" rel="noopener">${t.cv}</a>` : ''}</div></div><img class="kitten" src="/assets/art/kitten.webp" alt="" aria-hidden="true"></section>
-<section id="projects" class="wrap sec" data-sec><h2>${t.nav[0]}</h2><div class="rows">${projects.map(row).join('')}</div></section>
-<section id="about" class="wrap sec" data-sec><h2>${t.nav[1]}</h2><div class="about">${photo ? `<div class="photo">${photo}</div>` : ''}<div class="prose">${md(prof.content)}</div></div></section>
-<section id="experience" class="wrap sec" data-sec><h2>${t.nav[2]}</h2><div class="grid">${cards(md(ex('experience.md')))}</div></section>
-<section id="skills" class="wrap sec" data-sec><h2>${t.nav[3]}</h2><div class="grid skills">${cards(md(ex('skills.md')))}</div></section>
-<section id="contact" class="wrap sec" data-sec><h2>${t.nav[4]}</h2><ul class="contact">${row2(t.email, f.email, 'mailto:' + f.email)}${row2(t.phone, f.phone, 'tel:' + f.phone)}${row2(t.linkedin, f.linkedin && 'LinkedIn', f.linkedin)}${cv ? row2('CV', t.cv, cv) : ''}</ul></section></main>`;
+  // Kinh nghiệm thành dòng thời gian; mỗi "##" mở một nhóm mới (vd. Education).
+  const timeline = h => ('<ol class="timeline">' + h.replace(/<h3[\s\S]*?(?=<h3|<h2|$)/g, m => `<li class="card">${m}</li>`).replace(/<h2[^>]*>(.*?)<\/h2>/g, '</ol><h3 class="sub">$1</h3><ol class="timeline">') + '</ol>').replace(/<ol class="timeline"><\/ol>/g, '');
+  // Kỹ năng: danh sách đầu thành thẻ nhỏ, mỗi "###" thành một mục bấm để mở.
+  const accordion = h => h.replace(/<h3[^>]*>(.*?)<\/h3>([\s\S]*?)(?=<h3|<h2|$)/g, (m, a, b) => `<details class="acc"><summary><span>${a}</span><i aria-hidden="true"></i></summary><div class="acc-body">${b}</div></details>`).replace(/<h2[^>]*>(.*?)<\/h2>/g, '<h3 class="sub">$1</h3>');
+  const IC = { mail: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>', phone: '<path d="M6.6 3h3l1.5 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.5v3A2 2 0 0 1 19 19 16 16 0 0 1 5 5a2 2 0 0 1 1.6-2z"/>', in: '<path d="M5 9v10M5 5v.01M10 19v-6a3 3 0 0 1 6 0v6M10 9v10"/>', cv: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>' };
+  const tile = (ic, k, v, h) => v ? `<li><a class="ctile" href="${h}"${/^https?|\/cv\//.test(h) ? ' target="_blank" rel="noopener"' : ''}><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24">${IC[ic]}</svg></span><span class="ct"><small>${k}</small><b>${esc(v)}</b></span><span class="arr" aria-hidden="true">↗</span></a></li>` : '';
+  const roles = (f.roles && f.roles.length ? f.roles : [f.title]).map(String);
+  const badge = `<a class="spin-badge" href="#about" aria-label="${t.nav[0]}"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="circ" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><text><textPath href="#circ">${esc(t.scroll)}</textPath></text></svg><span aria-hidden="true">↓</span></a>`;
+  const stats = (f.stats || []).length ? `<ul class="stats">${f.stats.map(x => `<li><b>${esc(x.value)}</b><span>${esc(x.label)}</span></li>`).join('')}</ul>` : '';
+  const hero = `<section class="wrap hero"><div class="hero-txt"><p class="hello">${esc(f.hello || f.title)}</p><h1 class="split" aria-label="${esc(f.name)}"><span aria-hidden="true">${split(f.name)}</span></h1><p class="roles" aria-label="${esc(roles.join(', '))}"><span class="role-word" aria-hidden="true" data-roles="${esc(JSON.stringify(roles))}">${esc(roles[0])}</span><span class="caret" aria-hidden="true"></span></p><p class="lead">${esc(f.intro)}</p><div class="btns"><a class="btn" href="#projects">${t.view}</a>${cv ? `<a class="btn ghost" href="${cv}" target="_blank" rel="noopener">${t.cv}</a>` : ''}</div></div><div class="hero-art"><div class="tilt-card"><img class="kitten" src="/assets/art/kitten.webp" alt="" aria-hidden="true"></div>${badge}</div></section>`;
+  const about = `<section id="about" class="wrap sec" data-sec><h2>${t.nav[0]}</h2><div class="about">${photo ? `<div class="photo tilt-card">${photo}</div>` : ''}<div class="about-txt"><div class="prose">${md(prof.content)}</div>${stats}</div></div></section>`;
+  const work = `<section id="projects" class="wrap sec" data-sec><h2>${t.nav[1]}</h2>${feat.length ? `<h3 class="sub">${t.featured}</h3><div class="rows">${feat.map(row).join('')}</div>` : ''}${groups.map(carousel).join('')}${school.length ? `<h3 class="sub">${t.school}</h3><div class="school">${school.map(card).join('')}</div>` : ''}</section>`;
+  const exp = `<section id="experience" class="wrap sec" data-sec><h2>${t.nav[2]}</h2>${timeline(md(ex('experience.md')))}</section>`;
+  const skills = `<section id="skills" class="wrap sec" data-sec><h2>${t.nav[3]}</h2><div class="skills">${accordion(md(ex('skills.md')))}</div></section>`;
+  const contact = `<section id="contact" class="wrap sec" data-sec><h2>${t.nav[4]}</h2><ul class="contact">${tile('mail', t.email, f.email, 'mailto:' + f.email)}${tile('phone', t.phone, f.phone, 'tel:' + f.phone)}${tile('in', t.linkedin, f.linkedin && 'LinkedIn', f.linkedin)}${cv ? tile('cv', 'CV', t.cv, cv) : ''}</ul></section>`;
+  const home = `<main>${hero}\n${about}\n${work}\n${exp}\n${skills}\n${contact}</main>`;
   fs.writeFileSync(P('dist/index.html'), layout({ t, lang, name: f.name, title: `${f.name} — ${f.title}`, desc: f.intro, body: home }));
   fs.writeFileSync(P('dist/404.html'), layout({ t, lang, name: f.name, title: t.nf, desc: t.nf, body: `<main class="wrap detail"><h1>${t.nf}</h1><p><a href="/">${t.home}</a></p></main>` }));
   console.log(`✓ Đã dựng ${projects.length} dự án -> dist/`);

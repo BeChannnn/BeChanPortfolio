@@ -4,6 +4,7 @@ tag: Bonus projects
 summary: "Balanced 50+ levels and optimized drop rates to smooth the difficulty curve."
 cover: cover.webp
 order: 60
+company: Happy Lemon Games
 links:
   - label: Google Play
     url: https://play.google.com/store/apps/details?id=com.mobgame.traffic.jam.car.puzzle.match.challenge&hl=vi

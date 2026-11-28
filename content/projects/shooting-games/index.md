@@ -4,6 +4,7 @@ summary: "Developed game concepts and detailed GDDs covering gameplay, controls,
 role: Game Designer
 cover: cover.webp
 order: 50
+company: Happy Lemon Games
 ---
 **Games:** Castle Blast, Knock It Down, Smash Disk, Bowl Smash, Bounce Balls,...
 
