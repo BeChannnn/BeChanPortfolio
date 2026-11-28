@@ -1,7 +1,6 @@
 ---
 title: Shooting Games — Game & Level Design
-summary: Developed game concepts and detailed GDDs covering gameplay, controls,
-  core loops, art direction, and game feel.
+summary: "Took a line of shooting games from concept to release: wrote the GDDs, split the work into tasks for Art and Dev, followed every build through QA and produced the CPI videos for UA testing."
 role: Game Designer
 featured: true
 company: Happy Lemon Games
@@ -15,7 +14,8 @@ order: 50
 
 ## My role
 
-- Developed game concepts and detailed GDDs covering gameplay, controls, core loops, art direction, and game feel.
-- Designed levels and environments with balanced difficulty and engaging layouts.
-- Playtested games, reported bugs, and verified fixes to improve product quality.
-- Analyzed player drop-off data to refine levels, difficulty, and the overall experience.
+- **Project & Task Management:** Broke each concept down into clear tasks for the Art and Dev teams and tracked them build by build until the game was ready to ship.
+- **Team Coordination:** Worked day to day with artists and developers on art direction, controls and game feel, answering questions and unblocking issues as they came up.
+- **CPI Video Production:** Created gameplay and CPI test videos for UA, so each concept could be validated with real install data before more production time went in.
+- **Game & Level Design:** Wrote detailed GDDs (gameplay, controls, core loop, art direction, game feel) and designed levels with balanced difficulty and engaging layouts.
+- **QA & Data Review:** Playtested builds, reported bugs and verified fixes; analysed player drop-off data to refine levels, difficulty and the overall experience.

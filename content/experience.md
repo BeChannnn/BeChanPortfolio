@@ -5,7 +5,7 @@ Hybrid - Remote
 
 May/2026 - Now
 
-- Set up milestone tracking and task pipelines for the Dev/Art teams on Connect Master, from GDD to first prototype.
+- Take shooting and puzzle titles from GDD to release: break the work into tasks for the Art and Dev teams, follow each build through QA and produce CPI videos for UA.
 - Turn playtest and level-QA findings on 10+ titles into clear tasks for developers.
 
 ### Game Designer Fresher - Junior
