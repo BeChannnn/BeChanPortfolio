@@ -1,6 +1,7 @@
 ---
 title: Captone Project
 summary: A 3D action-adventure (Unity) based on the legend of Lac Long Quan & Moc Tinh.
+role: "- Story Telling/Game Designer/3D modeling/ Enviroments Setting/ Level Design"
 tag: DuyTan University 2025
 featured: true
 group: school
