@@ -1,10 +1,15 @@
 ---
 title: Shooting Games — Game & Level Design
-summary: "Developed game concepts and detailed GDDs covering gameplay, controls, core loops, art direction, and game feel."
+summary: Developed game concepts and detailed GDDs covering gameplay, controls,
+  core loops, art direction, and game feel.
 role: Game Designer
-cover: cover.webp
-order: 50
+featured: true
 company: Happy Lemon Games
+cover: hopital-frontier.png
+links:
+  - url: https://play.google.com/store/apps/details?id=com.smashrush.game&hl=vi
+    label: "Smash Blast: Cannon Ball"
+order: 50
 ---
 **Games:** Castle Blast, Knock It Down, Smash Disk, Bowl Smash, Bounce Balls,...
 
