@@ -10,6 +10,9 @@ const S = {
 };
 const IDS = ['projects', 'about', 'experience', 'skills', 'contact'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Tách chữ thành từng ký tự (giữ dấu tiếng Việt) để làm hiệu ứng; trình đọc màn hình vẫn đọc nguyên câu qua aria-label.
+const seg = new Intl.Segmenter('vi', { granularity: 'grapheme' });
+const split = (s, start = 0) => { let i = start; return String(s ?? '').split(' ').map(w => `<span class="w">${[...seg.segment(w)].map(g => `<span class="ch" style="--i:${i++}">${esc(g.segment)}</span>`).join('')}</span>`).join(' '); };
 const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 const isImg = f => /\.(webp|png|jpe?g|gif|avif)$/i.test(f);
 let ctx = { slug: null, dir: null };
@@ -73,7 +76,7 @@ export function build() {
   const ex = n => fs.existsSync(P('content', n)) ? matter(fs.readFileSync(P('content', n), 'utf8')).content : '';
   const photo = f.photo && fs.existsSync(P('content', f.photo)) ? (fs.copyFileSync(P('content', f.photo), P('dist/assets/photo' + path.extname(f.photo))), tag('/assets/photo' + path.extname(f.photo), P('content', f.photo), f.name)) : '';
   const row2 = (k, v, h) => v ? `<li><span>${k}</span><a href="${h}"${/^https?/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${esc(v)}</a></li>` : '';
-  const home = `<main><section class="wrap hero"><div class="hero-txt"><p class="eyebrow">${esc(f.title)}</p><h1>${esc(f.name)}</h1><p class="lead">${esc(f.intro)}</p><div class="btns"><a class="btn" href="#projects">${t.view}</a>${cv ? `<a class="btn ghost" href="${cv}" target="_blank" rel="noopener">${t.cv}</a>` : ''}</div></div><img class="kitten" src="/assets/art/kitten.webp" alt="" aria-hidden="true"></section>
+  const home = `<main><section class="wrap hero"><div class="hero-txt"><p class="eyebrow typed" aria-label="${esc(f.title)}"><span aria-hidden="true">${split(f.title)}</span></p><h1 class="split" aria-label="${esc(f.name)}"><span aria-hidden="true">${split(f.name)}</span></h1><p class="lead">${esc(f.intro)}</p><div class="btns"><a class="btn" href="#projects">${t.view}</a>${cv ? `<a class="btn ghost" href="${cv}" target="_blank" rel="noopener">${t.cv}</a>` : ''}</div></div><img class="kitten" src="/assets/art/kitten.webp" alt="" aria-hidden="true"></section>
 <section id="projects" class="wrap sec" data-sec><h2>${t.nav[0]}</h2><div class="rows">${projects.map(row).join('')}</div></section>
 <section id="about" class="wrap sec" data-sec><h2>${t.nav[1]}</h2><div class="about">${photo ? `<div class="photo">${photo}</div>` : ''}<div class="prose">${md(prof.content)}</div></div></section>
 <section id="experience" class="wrap sec" data-sec><h2>${t.nav[2]}</h2><div class="grid">${cards(md(ex('experience.md')))}</div></section>
