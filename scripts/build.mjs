@@ -9,6 +9,12 @@ const S = {
   vi: { nav: ['Giới thiệu', 'Dự án', 'Kinh nghiệm', 'Kỹ năng', 'Liên hệ'], hire: 'Liên hệ', featured: 'Dự án nổi bật', school: 'Đồ án tốt nghiệp', scroll: 'Cuộn xuống · Cuộn xuống · ', prev: 'Trước', next: 'Sau', view: 'Xem dự án', cv: 'Tải CV', more: 'Dự án khác', details: 'Xem chi tiết', back: '← Tất cả dự án', shots: 'Hình ảnh', email: 'Email', phone: 'Điện thoại', linkedin: 'LinkedIn', nf: 'Không tìm thấy trang', home: 'Về trang chủ' },
 };
 const IDS = ['about', 'projects', 'experience', 'skills', 'contact'];
+let ORDER = IDS; // thứ tự mục, lấy từ content/site.yml
+// Đọc content/site.yml (thứ tự mục + thứ tự dự án do trang /admin ghi ra).
+function loadSite() {
+  const f = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'content', 'site.yml'); if (!fs.existsSync(f)) return {};
+  try { return matter('---\n' + fs.readFileSync(f, 'utf8') + '\n---\n').data || {}; } catch { console.warn('⚠ content/site.yml lỗi định dạng, dùng mặc định'); return {}; }
+}
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Tách chữ thành từng ký tự (giữ dấu tiếng Việt) để làm hiệu ứng; trình đọc màn hình vẫn đọc nguyên câu qua aria-label.
 const seg = new Intl.Segmenter('vi', { granularity: 'grapheme' });
@@ -33,7 +39,9 @@ function loadProjects() {
     if (!fs.existsSync(idx)) { console.warn(`⚠ Bỏ qua ${d.name}: thiếu index.md`); return []; }
     const { data, content } = matter(fs.readFileSync(idx, 'utf8'));
     const imgDir = path.join(dir, 'images');
-    const images = fs.existsSync(imgDir) ? fs.readdirSync(imgDir).filter(isImg).sort(natural) : [];
+    // Ảnh chụp màn hình: theo danh sách "gallery" (trang /admin) nếu có, không thì lấy hết thư mục images/.
+    const listed = (Array.isArray(data.gallery) ? data.gallery : []).map(x => String(x).replace(/^\.?\/?images\//, '')).filter(x => fs.existsSync(path.join(imgDir, x)));
+    const images = listed.length ? listed : fs.existsSync(imgDir) ? fs.readdirSync(imgDir).filter(isImg).sort(natural) : [];
     const cover = data.cover && fs.existsSync(path.join(dir, data.cover)) ? data.cover : null;
     if (!cover) console.warn(`⚠ ${d.name}: chưa có ảnh đại diện (cover)`);
     return [{ slug: d.name, dir, title: data.title || d.name, summary: data.summary || '', role: data.role, tag: data.tag, order: Number(data.order ?? 999), featured: data.featured === true, company: data.company, group: data.group, links: data.links || [], video: data.video, cover, images, body: content }];
@@ -49,12 +57,15 @@ function video(v) {
   return y ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${y[1]}" title="Video" allowfullscreen loading="lazy"></iframe></div>` : `<video class="video" src="${esc(v)}" controls preload="metadata"></video>`;
 }
 function layout({ t, lang, name, title, desc, body, nav }) {
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#FFF8EC"><link rel="stylesheet" href="/assets/style.css"></head><body><header class="nav"><div class="wrap"><a class="brand" href="/">${esc(name)}</a><nav>${IDS.slice(0, -1).map((id, i) => `<a href="/#${id}" data-nav="${id}">${t.nav[i]}</a>`).join('')}</nav><a class="btn cta" href="/#contact" data-nav="contact">${t.hire}</a></div></header>${body}<footer class="foot wrap"><p>© ${new Date().getFullYear()} ${esc(name)}</p></footer><dialog id="lb"><img alt=""></dialog><script src="/assets/site.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#FFF8EC"><link rel="stylesheet" href="/assets/style.css"></head><body><header class="nav"><div class="wrap"><a class="brand" href="/">${esc(name)}</a><nav>${ORDER.filter(id => id !== 'contact').map(id => `<a href="/#${id}" data-nav="${id}">${t.nav[IDS.indexOf(id)]}</a>`).join('')}</nav><a class="btn cta" href="/#contact" data-nav="contact">${t.hire}</a></div></header>${body}<footer class="foot wrap"><p>© ${new Date().getFullYear()} ${esc(name)}</p></footer><dialog id="lb"><img alt=""></dialog><script src="/assets/site.js" defer></script></body></html>`;
 }
 export function build() {
   fs.rmSync(DIST, { recursive: true, force: true }); fs.mkdirSync(P('dist', 'assets', 'fonts'), { recursive: true });
   const prof = matter(fs.readFileSync(P('content', 'profile.md'), 'utf8')), f = prof.data, lang = f.uiLanguage === 'vi' ? 'vi' : 'en', t = S[lang];
-  const projects = loadProjects();
+  const site = loadSite();
+  ORDER = [...new Set([...(site.sections || []).filter(x => IDS.includes(x)), ...IDS])];
+  const pos = new Map((site.projects || []).map((title, i) => [String(title).trim(), i]));
+  const projects = loadProjects().sort((a, b) => (pos.get(a.title) ?? 1e3 + a.order) - (pos.get(b.title) ?? 1e3 + b.order));
   // Phông chữ tự lưu trong site (không cần Internet) + CSS
   const fdir = P('node_modules/@fontsource/be-vietnam-pro/files'), ur = { latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD', vietnamese: 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB' };
   let css = '';
@@ -100,7 +111,8 @@ export function build() {
   const exp = `<section id="experience" class="wrap sec" data-sec><h2>${t.nav[2]}</h2>${timeline(md(ex('experience.md')))}</section>`;
   const skills = `<section id="skills" class="wrap sec" data-sec><h2>${t.nav[3]}</h2><div class="skills">${accordion(md(ex('skills.md')))}</div></section>`;
   const contact = `<section id="contact" class="wrap sec" data-sec><h2>${t.nav[4]}</h2><ul class="contact">${tile('mail', t.email, f.email, 'mailto:' + f.email)}${tile('phone', t.phone, f.phone, 'tel:' + f.phone)}${tile('in', t.linkedin, f.linkedin && 'LinkedIn', f.linkedin)}${cv ? tile('cv', 'CV', t.cv, cv) : ''}</ul></section>`;
-  const home = `<main>${hero}\n${about}\n${work}\n${exp}\n${skills}\n${contact}</main>`;
+  const SEC = { about, projects: work, experience: exp, skills, contact };
+  const home = `<main>${hero}\n${ORDER.map(id => SEC[id]).join('\n')}</main>`;
   fs.writeFileSync(P('dist/index.html'), layout({ t, lang, name: f.name, title: `${f.name} — ${f.title}`, desc: f.intro, body: home }));
   fs.writeFileSync(P('dist/404.html'), layout({ t, lang, name: f.name, title: t.nf, desc: t.nf, body: `<main class="wrap detail"><h1>${t.nf}</h1><p><a href="/">${t.home}</a></p></main>` }));
   console.log(`✓ Đã dựng ${projects.length} dự án -> dist/`);

@@ -1,0 +1,160 @@
+# Cấu hình trang chỉnh sửa bechan.space/admin (Decap CMS).
+# Bấm "Publish" là Decap ghi vào GitHub, Vercel tự dựng lại trang sau khoảng 1 phút.
+backend:
+  name: github
+  repo: BeChannnn/BeChanPortfolio
+  branch: main
+  base_url: https://bechan.space
+  auth_endpoint: api/auth
+  commit_messages:
+    create: "Thêm {{collection}} “{{slug}}” (admin)"
+    update: "Cập nhật {{collection}} “{{slug}}” (admin)"
+    delete: "Xoá {{collection}} “{{slug}}” (admin)"
+    uploadMedia: "Tải ảnh “{{path}}” (admin)"
+    deleteMedia: "Xoá ảnh “{{path}}” (admin)"
+
+# Khi chạy thử trên máy (localhost) với `npx decap-server`, sửa thẳng file trên máy thay vì GitHub.
+local_backend: true
+
+site_url: https://bechan.space
+display_url: https://bechan.space
+logo_url: /assets/art/kitten.webp
+media_folder: content
+public_folder: ""
+
+collections:
+  - name: layout
+    label: "🧩 Bố cục trang"
+    description: "Kéo thả để đổi thứ tự các mục và các dự án trên trang chủ."
+    editor: { preview: false }
+    files:
+      - name: site
+        label: "Thứ tự mục & dự án"
+        file: content/site.yml
+        fields:
+          - label: "Thứ tự các mục"
+            name: sections
+            widget: list
+            hint: "Kéo biểu tượng ≡ để đổi chỗ. Menu trên cùng đổi theo."
+            allow_add: false
+            field:
+              label: "Mục"
+              name: section
+              widget: select
+              options:
+                - { label: "Giới thiệu (About)", value: about }
+                - { label: "Dự án (Projects)", value: projects }
+                - { label: "Kinh nghiệm (Experience)", value: experience }
+                - { label: "Kỹ năng (Skills)", value: skills }
+                - { label: "Liên hệ (Contact)", value: contact }
+          - label: "Thứ tự dự án"
+            name: projects
+            widget: list
+            hint: "Kéo để sắp xếp. Dự án chưa có trong danh sách sẽ xếp ở cuối nhóm của nó."
+            field:
+              label: "Dự án"
+              name: project
+              widget: relation
+              collection: projects
+              search_fields: [title]
+              value_field: title
+              display_fields: [title]
+
+  - name: projects
+    label: "🎮 Dự án"
+    label_singular: "dự án"
+    description: "Thêm, sửa, xoá dự án. Ảnh được lưu ngay trong thư mục của dự án."
+    folder: content/projects
+    editor: { preview: false }
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    delete: true
+    slug: "{{slug}}"
+    summary: "{{title}}  ·  {{company}}"
+    sortable_fields: [title, order]
+    view_groups:
+      - { label: "Công ty", field: company }
+    fields:
+      - { label: "Tên dự án", name: title, widget: string }
+      - { label: "Tóm tắt (hiện trên thẻ)", name: summary, widget: text }
+      - { label: "Vai trò", name: role, widget: string, required: false }
+      - { label: "Nhãn nhỏ (vd. Bonus projects)", name: tag, widget: string, required: false }
+      - label: "Dự án nổi bật"
+        name: featured
+        widget: boolean
+        default: false
+        hint: "Bật để đưa vào “Featured projects” (thẻ lớn ở đầu)."
+      - label: "Công ty"
+        name: company
+        widget: string
+        required: false
+        hint: "Các dự án cùng tên công ty được gom thành một băng trượt, vd. Happy Lemon Games."
+      - label: "Loại đặc biệt"
+        name: group
+        widget: select
+        required: false
+        options: [{ label: "Đồ án tốt nghiệp", value: school }]
+      - { label: "Ảnh đại diện", name: cover, widget: image, required: false, choose_url: false }
+      - label: "Ảnh chụp màn hình"
+        name: gallery
+        widget: list
+        required: false
+        hint: "Kéo để đổi thứ tự. Nếu để trống, dùng các ảnh có sẵn trong thư mục images/."
+        field: { label: "Ảnh", name: image, widget: image, media_folder: images, public_folder: images, choose_url: false }
+      - label: "Liên kết"
+        name: links
+        widget: list
+        required: false
+        summary: "{{fields.label}}"
+        fields:
+          - { label: "Chữ trên nút", name: label, widget: string }
+          - { label: "Địa chỉ", name: url, widget: string }
+      - { label: "Video (YouTube hoặc link .mp4)", name: video, widget: string, required: false }
+      - { label: "Thứ tự dự phòng", name: order, widget: number, value_type: int, default: 999, hint: "Chỉ dùng khi dự án chưa có trong “Bố cục trang”." }
+      - { label: "Nội dung chi tiết", name: body, widget: markdown }
+
+  - name: pages
+    label: "📝 Nội dung trang"
+    editor: { preview: false }
+    files:
+      - name: profile
+        label: "Thông tin cá nhân & Giới thiệu"
+        file: content/profile.md
+        fields:
+          - { label: "Họ tên", name: name, widget: string }
+          - { label: "Nghề nghiệp", name: title, widget: string }
+          - { label: "Dòng chào", name: hello, widget: string, required: false }
+          - { label: "Các vai trò (tự gõ luân phiên)", name: roles, widget: list, required: false }
+          - { label: "Giới thiệu ngắn (phần đầu trang)", name: intro, widget: text }
+          - { label: "Ảnh đại diện", name: photo, widget: image, required: false, choose_url: false }
+          - label: "Ô số liệu"
+            name: stats
+            widget: list
+            required: false
+            summary: "{{fields.value}} · {{fields.label}}"
+            fields:
+              - { label: "Con số", name: value, widget: string }
+              - { label: "Mô tả", name: label, widget: string }
+          - { label: "Email", name: email, widget: string }
+          - { label: "Điện thoại", name: phone, widget: string, required: false }
+          - { label: "LinkedIn", name: linkedin, widget: string, required: false }
+          - { label: "Ngôn ngữ giao diện", name: uiLanguage, widget: select, options: [{ label: "English", value: en }, { label: "Tiếng Việt", value: vi }], default: en }
+          - { label: "Giới thiệu (mục About)", name: body, widget: markdown }
+      - name: experience
+        label: "Kinh nghiệm"
+        file: content/experience.md
+        fields:
+          - label: "Nội dung"
+            name: body
+            widget: markdown
+            hint: "Mỗi “###” là một thẻ (dòng 1: chức danh, các dòng sau: công ty, hình thức, thời gian). “##” mở nhóm mới, vd. Education."
+      - name: skills
+        label: "Kỹ năng"
+        file: content/skills.md
+        fields:
+          - label: "Nội dung"
+            name: body
+            widget: markdown
+            hint: "Danh sách gạch đầu dòng thành thẻ màu. Mỗi “###” thành một mục bấm để mở."

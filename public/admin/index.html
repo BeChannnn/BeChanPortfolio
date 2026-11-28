@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Chỉnh sửa portfolio</title>
+  <link rel="icon" href="/assets/art/kitten.webp">
+  <style>
+    /* Tông màu tươi cho trang chỉnh sửa (Decap CMS) */
+    :root{--lemon:#FFD43B;--orange:#FF8A3D;--teal:#22B8A7;--cream:#FFF8EC;--ink:#2B2238}
+    body{background:var(--cream)!important}
+    #nc-root{font-family:"Be Vietnam Pro",system-ui,sans-serif}
+    #nc-root header{box-shadow:0 6px 24px rgba(120,80,20,.08)!important}
+    #nc-root button[class*="Button"],#nc-root a[class*="Button"]{border-radius:99px!important}
+  </style>
+</head>
+<body>
+  <script src="https://unpkg.com/decap-cms@3.17.3/dist/decap-cms.js"></script>
+  <script>
+    // Xem trước bằng đúng giao diện của trang thật.
+    CMS.registerPreviewStyle('/assets/style.css');
+  </script>
+</body>
+</html>
