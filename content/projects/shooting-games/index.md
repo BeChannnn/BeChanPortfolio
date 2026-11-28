@@ -1,6 +1,8 @@
 ---
 title: Shooting Games — Game & Level Design
-summary: "Took a line of shooting games from concept to release: wrote the GDDs, split the work into tasks for Art and Dev, followed every build through QA and produced the CPI videos for UA testing."
+summary: "Took a line of shooting games from concept to release: wrote the GDDs,
+  split the work into tasks for Art and Dev, followed every build through QA and
+  produced the CPI videos for UA testing."
 role: Game Designer
 featured: true
 company: Happy Lemon Games
@@ -8,6 +10,8 @@ cover: hopital-frontier.png
 links:
   - url: https://play.google.com/store/apps/details?id=com.smashrush.game&hl=vi
     label: "Smash Blast: Cannon Ball"
+  - label: Castle Smash
+    url: https://drive.google.com/file/d/1xzlaqPmXji55xUh2zNI6zCsnAoHfB8vY/view?usp=sharing
 order: 50
 ---
 **Games:** Castle Blast, Knock It Down, Smash Disk, Bowl Smash, Bounce Balls,...
