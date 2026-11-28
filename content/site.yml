@@ -1,4 +1,3 @@
-# Bố cục trang chủ. Sửa trong bechan.space/admin -> "Bố cục trang" (kéo thả để đổi thứ tự).
 sections:
   - about
   - projects
@@ -6,11 +5,11 @@ sections:
   - skills
   - contact
 projects:
+  - Shooting Games — Game & Level Design
   - Grill Stack
   - Farm Rescue
   - Stack'n Sort
   - Car Match Parking Jam Puzzle
-  - Shooting Games — Game & Level Design
   - Car Match Traffic Puzzle Jam
   - Jigsolitaire Jigsort Puzzle
   - Connect Master (Pending)
