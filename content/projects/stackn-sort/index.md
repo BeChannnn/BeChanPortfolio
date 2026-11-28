@@ -1,7 +1,7 @@
 ---
 title: Stack'n Sort
 tag: Association Game
-summary: "Architected the end-to-end game system — economy, monetization, player flow, and save/load logic — ensuring a stable core gameplay loop."
+summary: "Produced the GDD and tracking docs the Dev/Art teams worked from, and managed final build delivery and documentation for the publisher (Funtap)."
 role: Game Designer - Funtap
 cover: cover.webp
 order: 30
