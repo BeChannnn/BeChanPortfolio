@@ -1,0 +1,1 @@
+Đặt file CV (PDF) vào thư mục này. Website tự hiện nút Download CV khi có file .pdf.
